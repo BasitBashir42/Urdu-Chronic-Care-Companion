@@ -55,22 +55,23 @@ def contains_urdu(text: str) -> bool:
     return bool(re.search(r"[\u0600-\u06FF]", text))
 
 
-# Navigation state
 if "active_page" not in st.session_state:
-    st.session_state.active_page = "dashboard"
+    st.session_state.active_page = "overview"
 
 # ---------------------------------------------------------------------------
-# Sidebar: Brand + Dedicated Navigation Menu + Controls
+# Dark Gradient Sidebar with Clear, Friendly Navigation
 # ---------------------------------------------------------------------------
 with st.sidebar:
     st.markdown(
         """
-        <div style="padding: 0.4rem 0 0.8rem 0;">
-            <div style="font-size:1.35rem;font-weight:800;color:#0F766E;letter-spacing:-0.02em;">
+        <div style="background:linear-gradient(135deg,#059669 0%,#0D9488 100%);
+                    padding:1rem 1.1rem;border-radius:16px;margin-bottom:1rem;
+                    box-shadow:0 8px 20px rgba(5,150,105,0.35);">
+            <div style="font-size:1.25rem;font-weight:800;color:#FFFFFF;letter-spacing:-0.01em;">
                 🩺 Care Companion
             </div>
-            <div style="font-size:0.78rem;color:#64748B;margin-top:0.15rem;">
-                Urdu Chronic-Care · Demo MVP
+            <div style="font-size:0.78rem;color:#D1FAE5;margin-top:0.15rem;">
+                Diabetes &amp; BP Support · Demo
             </div>
         </div>
         """,
@@ -78,7 +79,7 @@ with st.sidebar:
     )
 
     lang_choice = st.radio(
-        "زبان / Language",
+        "Language / زبان",
         options=[Language.URDU, Language.ENGLISH],
         format_func=lambda x: "اردو (Urdu)" if x == Language.URDU else "English",
         index=0 if profile.preferred_language == Language.URDU else 1,
@@ -87,18 +88,18 @@ with st.sidebar:
     is_urdu = lang_choice == Language.URDU
 
     st.markdown(
-        f"<div style='font-size:0.72rem;font-weight:700;text-transform:uppercase;"
-        f"letter-spacing:0.08em;color:#94A3B8;margin:0.9rem 0 0.35rem 0;'>"
-        f"{'مین مینو' if is_urdu else 'Navigation'}</div>",
+        f"<div style='font-size:0.7rem;font-weight:700;text-transform:uppercase;"
+        f"letter-spacing:0.1em;color:#94A3B8;margin:1rem 0 0.4rem 0;'>"
+        f"{'آپ کیا کرنا چاہتے ہیں؟' if is_urdu else 'MAIN MENU'}</div>",
         unsafe_allow_html=True,
     )
 
     nav_items = [
-        ("dashboard", "📊", "ڈیش بورڈ" if is_urdu else "Dashboard"),
-        ("log", "➕", "ریڈنگ درج کریں" if is_urdu else "Log Reading"),
-        ("meds", "💊", "ادویات چیک ان" if is_urdu else "Meds Check-in"),
-        ("bot", "💬", "تعلیمی چیٹ بوٹ" if is_urdu else "Education Bot"),
-        ("profile", "📄", "پروفائل و رپورٹ" if is_urdu else "Profile & PDF"),
+        ("overview", "📈", "میری صحت کا خلاصہ" if is_urdu else "My Health Overview"),
+        ("log", "🩺", "نئی ریڈنگ شامل کریں" if is_urdu else "Add BP & Sugar Reading"),
+        ("meds", "💊", "روزانہ ادویات چیک" if is_urdu else "Daily Medicine Check"),
+        ("guide", "💡", "صحت سے متعلق سوالات" if is_urdu else "Health Guide (Q&A)"),
+        ("profile", "📋", "پروفائل اور ڈاکٹر رپورٹ" if is_urdu else "My Profile & Doctor Report"),
     ]
 
     for key, icon, label in nav_items:
@@ -113,9 +114,10 @@ with st.sidebar:
             st.session_state.active_page = key
             st.rerun()
 
-    st.divider()
+    st.markdown("<hr style='border-color:rgba(148,163,184,0.2);margin:1rem 0;'>", unsafe_allow_html=True)
+
     recorder_role = st.selectbox(
-        "ریڈنگ کون درج کر رہا ہے؟" if is_urdu else "Active Recorder",
+        "ریڈنگ کون درج کر رہا ہے؟" if is_urdu else "Who is entering readings?",
         options=[RecorderRole.PATIENT, RecorderRole.CAREGIVER],
         format_func=(
             (lambda r: "مریض" if r == RecorderRole.PATIENT else "نگہداشت کنندہ / خاندان")
@@ -126,11 +128,12 @@ with st.sidebar:
 
     st.markdown(
         f"""
-        <div style="background:#F8FAFC;border:1px solid #E2E8F0;padding:11px 13px;border-radius:12px;
-                    font-size:0.8rem;color:#334155;line-height:1.65;margin-top:0.6rem;">
-            <b>Demo ID:</b> <code>{profile.patient_id}</code><br>
+        <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(148,163,184,0.2);
+                    padding:12px 14px;border-radius:14px;font-size:0.8rem;color:#E2E8F0;
+                    line-height:1.75;margin-top:0.75rem;">
+            <span style="color:#6EE7B7;font-weight:700;">●</span> <b>Demo ID:</b> <code>{profile.patient_id}</code><br>
             <b>{'عمر کا گروپ' if is_urdu else 'Age Band'}:</b> {profile.age_band.value}<br>
-            <b>{'موڈ' if is_urdu else 'Mode'}:</b> {'مصنوعی ڈیٹا' if is_urdu else 'Synthetic Only'}
+            <b>{'موڈ' if is_urdu else 'Data Mode'}:</b> {'مصنوعی ڈیٹا' if is_urdu else 'Synthetic Only'}
         </div>
         """,
         unsafe_allow_html=True,
@@ -138,7 +141,7 @@ with st.sidebar:
 
 
 # ---------------------------------------------------------------------------
-# Modern Responsive CSS
+# Attractive Healthcare Theme CSS (Midnight Slate + Emerald + Warm Amber)
 # ---------------------------------------------------------------------------
 direction_css = "direction: rtl; text-align: right;" if is_urdu else "direction: ltr; text-align: left;"
 font_css = "'Noto Nastaliq Urdu', 'Inter', sans-serif" if is_urdu else "'Inter', -apple-system, sans-serif"
@@ -152,7 +155,7 @@ st.markdown(
         font-family: {font_css};
     }}
     .stApp {{
-        background: #F4F7FA;
+        background: linear-gradient(160deg, #ECFDF5 0%, #F1F5F9 35%, #EFF6FF 100%);
         {direction_css}
     }}
     .block-container {{
@@ -161,81 +164,93 @@ st.markdown(
         max-width: 1120px;
     }}
 
-    /* Sidebar Surface */
+    /* Dark Premium Sidebar */
     section[data-testid="stSidebar"] {{
-        background: #FFFFFF;
-        border-right: 1px solid #E2E8F0;
+        background: linear-gradient(180deg, #0F172A 0%, #1E293B 100%);
+        border-right: 1px solid #334155;
+    }}
+    section[data-testid="stSidebar"] label,
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] span,
+    section[data-testid="stSidebar"] div[data-testid="stMarkdownContainer"] {{
+        color: #E2E8F0 !important;
     }}
     section[data-testid="stSidebar"] .stButton > button {{
         justify-content: flex-start;
         border-radius: 12px;
-        padding: 0.6rem 0.9rem;
-        font-size: 0.94rem;
+        padding: 0.65rem 0.95rem;
+        font-size: 0.92rem;
         font-weight: 600;
         border: 1px solid transparent;
-        margin-bottom: 0.15rem;
-        transition: all 0.15s ease;
+        margin-bottom: 0.25rem;
+        transition: all 0.18s ease;
     }}
     section[data-testid="stSidebar"] .stButton > button[kind="secondary"] {{
-        background: transparent;
-        color: #334155;
+        background: rgba(255,255,255,0.04);
+        color: #CBD5E1;
         box-shadow: none;
     }}
     section[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover {{
-        background: #F1F5F9;
-        color: #0F766E;
+        background: rgba(16,185,129,0.16);
+        border-color: rgba(16,185,129,0.35);
+        color: #FFFFFF;
     }}
     section[data-testid="stSidebar"] .stButton > button[kind="primary"] {{
-        background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
+        background: linear-gradient(135deg, #10B981 0%, #059669 100%);
         color: #FFFFFF;
-        box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28);
+        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
     }}
 
-    /* Hero Header */
+    /* Vibrant Hero Card */
     .hero {{
-        background: linear-gradient(135deg, #0D9488 0%, #0F766E 55%, #115E59 100%);
+        background: linear-gradient(125deg, #065F46 0%, #047857 45%, #0F766E 100%);
         color: #FFFFFF;
-        padding: 1.45rem 1.85rem;
-        border-radius: 20px;
-        box-shadow: 0 12px 26px -12px rgba(13, 148, 136, 0.5);
-        margin-bottom: 0.9rem;
+        padding: 1.6rem 2rem;
+        border-radius: 22px;
+        box-shadow: 0 14px 30px -12px rgba(4, 120, 87, 0.5);
+        margin-bottom: 0.95rem;
+        border: 1px solid rgba(255,255,255,0.12);
     }}
     .hero h1 {{
         margin: 0 0 0.25rem 0;
-        font-size: 1.75rem;
+        font-size: 1.8rem;
         font-weight: 800;
         color: #FFFFFF;
         line-height: 1.35;
     }}
     .hero p {{
         margin: 0;
-        font-size: 0.95rem;
-        color: rgba(255,255,255,0.92);
+        font-size: 0.96rem;
+        color: #D1FAE5;
         line-height: 1.6;
     }}
 
-    /* Demo Notice */
+    /* Warm Amber Notice Bar */
     .notice-pill {{
-        background: #FEF3C7;
-        border: 1px solid #FDE68A;
+        background: #FFFBEB;
+        border: 1px solid #F59E0B;
         color: #92400E;
-        padding: 0.6rem 1rem;
+        padding: 0.65rem 1.1rem;
         border-radius: 12px;
-        font-size: 0.86rem;
-        font-weight: 500;
+        font-size: 0.87rem;
+        font-weight: 600;
         margin-bottom: 1.25rem;
         line-height: 1.55;
     }}
 
-    /* KPI Cards */
+    /* Colored Top-Accent KPI Cards */
     .stat-card {{
         background: #FFFFFF;
         border: 1px solid #E2E8F0;
+        border-top: 4px solid #059669;
         border-radius: 16px;
-        padding: 1.1rem 1.25rem;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        padding: 1.15rem 1.25rem;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
         margin-bottom: 0.9rem;
     }}
+    .stat-card.blue {{ border-top-color: #2563EB; }}
+    .stat-card.purple {{ border-top-color: #7C3AED; }}
+    .stat-card.amber {{ border-top-color: #D97706; }}
     .stat-label {{
         color: #64748B;
         font-size: 0.8rem;
@@ -249,47 +264,48 @@ st.markdown(
         line-height: 1.25;
     }}
     .stat-sub {{
-        color: #0F766E;
+        color: #059669;
         font-size: 0.78rem;
         font-weight: 600;
         margin-top: 0.25rem;
     }}
 
     .section-title {{
-        font-size: 1.15rem;
-        font-weight: 700;
+        font-size: 1.2rem;
+        font-weight: 800;
         color: #0F172A;
-        margin: 0.4rem 0 0.7rem 0;
+        margin: 0.35rem 0 0.75rem 0;
     }}
 
-    /* Forms & Primary Action Buttons */
+    /* Forms & Buttons */
     div[data-testid="stForm"] {{
         background: #FFFFFF;
         border: 1px solid #E2E8F0;
         border-radius: 18px;
-        padding: 1.4rem;
-        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        padding: 1.45rem;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
     }}
     .block-container .stButton > button,
     .stFormSubmitButton > button,
     .stDownloadButton > button {{
         border-radius: 12px;
         font-weight: 600;
-        padding: 0.55rem 1.25rem;
+        padding: 0.6rem 1.3rem;
         border: none;
-        background: #0F766E;
+        background: linear-gradient(135deg, #059669 0%, #0D9488 100%);
         color: #FFFFFF;
+        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
     }}
     .block-container .stButton > button:hover,
     .stFormSubmitButton > button:hover,
     .stDownloadButton > button:hover {{
-        background: #115E59;
+        background: linear-gradient(135deg, #047857 0%, #0F766E 100%);
         color: #FFFFFF;
     }}
 
     /* Chat Bubbles */
     .chat-bubble-user {{
-        background: #0F766E;
+        background: linear-gradient(135deg, #059669 0%, #0D9488 100%);
         color: #FFFFFF;
         padding: 0.8rem 1.1rem;
         border-radius: 16px 16px 4px 16px;
@@ -301,11 +317,12 @@ st.markdown(
         background: #FFFFFF;
         color: #0F172A;
         border: 1px solid #E2E8F0;
+        border-left: 4px solid #059669;
         padding: 0.9rem 1.2rem;
         border-radius: 16px 16px 16px 4px;
         margin: 0.5rem 0 0.25rem 0;
         max-width: 90%;
-        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
         line-height: 1.75;
     }}
     .chat-source {{
@@ -331,7 +348,7 @@ title_txt = "اردو کرونک کیئر کمپینین" if is_urdu else "Urdu 
 sub_txt = (
     "ذیابیطس اور بلڈ پریشر کے ریکارڈ کو آسانی سے منظم کریں اور ڈاکٹر کے لیے رپورٹ تیار کریں۔"
     if is_urdu
-    else "Organize blood pressure & glucose records, spot trends, and prepare a doctor-ready PDF report."
+    else "Track blood pressure & sugar clearly, spot trends, and share a doctor-ready PDF report."
 )
 notice_txt = (
     "⚠️ صرف ڈیمو (مصنوعی ڈیٹا): یہ ایپ طبی تشخیص، دوا یا علاج کا متبادل نہیں ہے۔"
@@ -362,8 +379,8 @@ latest_glu = glu_readings[-1] if glu_readings else None
 
 page = st.session_state.active_page
 
-# === PAGE 1: DASHBOARD ===
-if page == "dashboard":
+# === PAGE 1: MY HEALTH OVERVIEW ===
+if page == "overview":
     k1, k2, k3, k4 = st.columns(4)
     with k1:
         val = f"{latest_bp.systolic}/{latest_bp.diastolic}" if latest_bp else "—"
@@ -381,23 +398,23 @@ if page == "dashboard":
             else ("ڈیٹا نہیں" if is_urdu else "No data")
         )
         st.markdown(
-            f'<div class="stat-card"><div class="stat-label">{"تازہ بلڈ شوگر" if is_urdu else "Latest Glucose"}</div>'
-            f'<div class="stat-value">{val}</div><div class="stat-sub">{sub}</div></div>',
+            f'<div class="stat-card blue"><div class="stat-label">{"تازہ بلڈ شوگر" if is_urdu else "Latest Sugar Reading"}</div>'
+            f'<div class="stat-value">{val}</div><div class="stat-sub" style="color:#2563EB;">{sub}</div></div>',
             unsafe_allow_html=True,
         )
     with k3:
         st.markdown(
-            f'<div class="stat-card"><div class="stat-label">{"کل ریڈنگز" if is_urdu else "Total Readings"}</div>'
+            f'<div class="stat-card purple"><div class="stat-label">{"کل ریڈنگز" if is_urdu else "Total Saved Readings"}</div>'
             f'<div class="stat-value">{len(readings)}</div>'
-            f'<div class="stat-sub">BP: {len(bp_readings)} · Glucose: {len(glu_readings)}</div></div>',
+            f'<div class="stat-sub" style="color:#7C3AED;">BP: {len(bp_readings)} · Sugar: {len(glu_readings)}</div></div>',
             unsafe_allow_html=True,
         )
     with k4:
         role_txt = ("مریض" if recorder_role == RecorderRole.PATIENT else "نگہداشت کنندہ") if is_urdu else recorder_role.value.title()
         st.markdown(
-            f'<div class="stat-card"><div class="stat-label">{"درج کنندہ" if is_urdu else "Active Recorder"}</div>'
+            f'<div class="stat-card amber"><div class="stat-label">{"درج کنندہ" if is_urdu else "Entered By"}</div>'
             f'<div class="stat-value">{role_txt}</div>'
-            f'<div class="stat-sub">{"ڈیمو فیلڈ" if is_urdu else "Demo attribution"}</div></div>',
+            f'<div class="stat-sub" style="color:#D97706;">{"ڈیمو فیلڈ" if is_urdu else "Demo attribution"}</div></div>',
             unsafe_allow_html=True,
         )
 
@@ -453,33 +470,33 @@ if page == "dashboard":
             )
         st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
 
-# === PAGE 2: LOG READING ===
+# === PAGE 2: ADD BP & SUGAR READING ===
 elif page == "log":
-    st.markdown(f'<div class="section-title">{"➕ نئی ریڈنگ درج کریں" if is_urdu else "➕ Log a New Reading"}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="section-title">{"🩺 نئی ریڈنگ شامل کریں" if is_urdu else "🩺 Add BP & Sugar Reading"}</div>', unsafe_allow_html=True)
     r_type = st.radio(
-        "ریڈنگ کی قسم" if is_urdu else "Reading Type",
+        "ریڈنگ کی قسم" if is_urdu else "What would you like to record?",
         [ReadingType.BP, ReadingType.GLUCOSE],
         format_func=(
             (lambda t: "بلڈ پریشر (BP)" if t == ReadingType.BP else "بلڈ شوگر (Glucose)")
             if is_urdu
-            else (lambda t: "Blood Pressure (BP)" if t == ReadingType.BP else "Blood Glucose")
+            else (lambda t: "Blood Pressure (BP)" if t == ReadingType.BP else "Blood Glucose (Sugar)")
         ),
         horizontal=True,
     )
 
     if r_type == ReadingType.BP:
         with st.form("bp_form"):
-            st.markdown(f"#### {'بلڈ پریشر درج کریں' if is_urdu else 'Log Blood Pressure'}")
+            st.markdown(f"#### {'بلڈ پریشر درج کریں' if is_urdu else 'Blood Pressure Reading'}")
             c1, c2 = st.columns(2)
-            systolic = c1.number_input("اوپر والا نمبر (Systolic mmHg)" if is_urdu else "Systolic (mmHg)", 40, 320, 128)
-            diastolic = c2.number_input("نیچے والا نمبر (Diastolic mmHg)" if is_urdu else "Diastolic (mmHg)", 20, 220, 82)
+            systolic = c1.number_input("اوپر والا نمبر (Systolic mmHg)" if is_urdu else "Systolic (Top number, mmHg)", 40, 320, 128)
+            diastolic = c2.number_input("نیچے والا نمبر (Diastolic mmHg)" if is_urdu else "Diastolic (Bottom number, mmHg)", 20, 220, 82)
             bp_symptoms = st.multiselect(
                 "ہنگامی علامات (اگر ہوں)" if is_urdu else "Emergency Symptoms (if any)",
                 ["chest_pain", "shortness_of_breath", "back_pain", "numbness", "weakness", "vision_change", "difficulty_speaking"],
             )
             is_repeat = st.checkbox("یہ 1 منٹ بعد دوبارہ لی گئی ریڈنگ ہے" if is_urdu else "This is a repeat reading after 1+ minute")
             notes = st.text_input("نوٹس (اختیاری)" if is_urdu else "Optional Note")
-            if st.form_submit_button("محفوظ کریں" if is_urdu else "Save BP Reading"):
+            if st.form_submit_button("محفوظ کریں" if is_urdu else "Save Blood Pressure"):
                 try:
                     rec = ReadingRecord(
                         patient_id=profile.patient_id,
@@ -505,12 +522,12 @@ elif page == "log":
                     st.error(str(e))
     else:
         with st.form("glu_form"):
-            st.markdown(f"#### {'بلڈ شوگر درج کریں' if is_urdu else 'Log Blood Glucose'}")
+            st.markdown(f"#### {'بلڈ شوگر درج کریں' if is_urdu else 'Blood Glucose (Sugar) Reading'}")
             c1, c2, c3 = st.columns(3)
             g_val = c1.number_input("شوگر کی مقدار" if is_urdu else "Glucose Value", 1.0, 900.0, 115.0)
             g_unit = c2.selectbox("اکائی" if is_urdu else "Unit", [GlucoseUnit.MG_DL.value, GlucoseUnit.MMOL_L.value])
             g_ctx = c3.selectbox(
-                "حالت" if is_urdu else "Context",
+                "حالت" if is_urdu else "When was this taken?",
                 list(GlucoseContext),
                 format_func=lambda x: x.value.replace("_", " ").title(),
             )
@@ -519,7 +536,7 @@ elif page == "log":
                 ["confusion", "seizure", "unconsciousness", "unable_to_swallow"],
             )
             notes = st.text_input("نوٹس (اختیاری)" if is_urdu else "Optional Note")
-            if st.form_submit_button("محفوظ کریں" if is_urdu else "Save Glucose Reading"):
+            if st.form_submit_button("محفوظ کریں" if is_urdu else "Save Blood Sugar"):
                 try:
                     rec = ReadingRecord(
                         patient_id=profile.patient_id,
@@ -544,22 +561,22 @@ elif page == "log":
                 except ValidationError as e:
                     st.error(str(e))
 
-# === PAGE 3: MEDICATION CHECK-IN ===
+# === PAGE 3: DAILY MEDICINE CHECK ===
 elif page == "meds":
-    st.markdown(f'<div class="section-title">{"💊 ادویات کا یومیہ چیک ان" if is_urdu else "💊 Daily Medication Check-in"}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="section-title">{"💊 روزانہ ادویات چیک" if is_urdu else "💊 Daily Medicine Check"}</div>', unsafe_allow_html=True)
     st.write(
         "کیا آپ نے آج اپنی تجویز کردہ دوائیاں وقت پر لیں؟"
         if is_urdu
-        else "Did you take your prescribed medicines as planned today? (No drug names or doses collected in MVP.)"
+        else "Did you take your prescribed medicines as planned today? (No drug names or doses collected.)"
     )
     with st.form("med_form"):
         status = st.radio(
-            "جواب منتخب کریں" if is_urdu else "Select option",
+            "جواب منتخب کریں" if is_urdu else "Select your answer",
             list(MedicationStatus),
             format_func=lambda s: s.value.replace("_", " ").title(),
             horizontal=True,
         )
-        if st.form_submit_button("محفوظ کریں" if is_urdu else "Save Daily Check-in"):
+        if st.form_submit_button("محفوظ کریں" if is_urdu else "Save Today's Check"):
             repo.save_medication_checkin(
                 MedicationCheckIn(
                     patient_id=profile.patient_id,
@@ -568,7 +585,7 @@ elif page == "meds":
                     entered_by_role=recorder_role,
                 )
             )
-            st.success("✅ چیک ان محفوظ ہو گیا۔" if is_urdu else "✅ Medication check-in saved.")
+            st.success("✅ چیک ان محفوظ ہو گیا۔" if is_urdu else "✅ Daily medicine check saved.")
 
     st.divider()
     st.markdown(f'<div class="section-title">{"⏰ ڈیمو ریمائنڈر" if is_urdu else "⏰ Demo Reminder Preference"}</div>', unsafe_allow_html=True)
@@ -589,10 +606,10 @@ elif page == "meds":
             )
             st.info("ڈیمو ریمائنڈر محفوظ ہو گیا۔" if is_urdu else "Demo reminder saved (simulated only).")
 
-# === PAGE 4: EDUCATIONAL CHATBOT ===
-elif page == "bot":
+# === PAGE 4: HEALTH GUIDE (Q&A) ===
+elif page == "guide":
     st.markdown(
-        f'<div class="section-title">{"💬 منظور شدہ تعلیمی چیٹ بوٹ" if is_urdu else "💬 Approved Health Education Bot"}</div>',
+        f'<div class="section-title">{"💡 صحت سے متعلق سوالات" if is_urdu else "💡 Health Guide (Q&A)"}</div>',
         unsafe_allow_html=True,
     )
     st.caption(
@@ -619,7 +636,7 @@ elif page == "bot":
         "اپنا سوال لکھیں" if is_urdu else "Ask a question",
         placeholder="مثلاً: بلڈ پریشر کیا ہے؟" if is_urdu else "e.g., What is fasting glucose?",
     )
-    ask_clicked = st.button("جواب حاصل کریں" if is_urdu else "Ask Question")
+    ask_clicked = st.button("جواب حاصل کریں" if is_urdu else "Get Answer")
 
     active_question = selected_starter or (user_q if ask_clicked else None)
     if active_question and active_question.strip():
@@ -642,9 +659,9 @@ elif page == "bot":
             mode_lbl = "Groq AI" if item["ai"] else "Approved KB"
             st.markdown(f'<div class="chat-source">📚 {item["source"]} · {mode_lbl}</div>', unsafe_allow_html=True)
 
-# === PAGE 5: PROFILE & PDF ===
+# === PAGE 5: MY PROFILE & DOCTOR REPORT ===
 elif page == "profile":
-    st.markdown(f'<div class="section-title">{"📄 پروفائل اور ڈاکٹر کے لیے رپورٹ" if is_urdu else "📄 Profile & Doctor-Ready PDF"}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="section-title">{"📋 پروفائل اور ڈاکٹر رپورٹ" if is_urdu else "📋 My Profile & Doctor Report"}</div>', unsafe_allow_html=True)
     col_p, col_pdf = st.columns([3, 2])
     with col_p:
         with st.form("profile_form"):
