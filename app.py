@@ -55,22 +55,67 @@ def contains_urdu(text: str) -> bool:
     return bool(re.search(r"[\u0600-\u06FF]", text))
 
 
+# Navigation state
+if "active_page" not in st.session_state:
+    st.session_state.active_page = "dashboard"
+
 # ---------------------------------------------------------------------------
-# Sidebar
+# Sidebar: Brand + Dedicated Navigation Menu + Controls
 # ---------------------------------------------------------------------------
 with st.sidebar:
-    st.markdown("## 🩺 Care Companion")
+    st.markdown(
+        """
+        <div style="padding: 0.4rem 0 0.8rem 0;">
+            <div style="font-size:1.35rem;font-weight:800;color:#0F766E;letter-spacing:-0.02em;">
+                🩺 Care Companion
+            </div>
+            <div style="font-size:0.78rem;color:#64748B;margin-top:0.15rem;">
+                Urdu Chronic-Care · Demo MVP
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
     lang_choice = st.radio(
         "زبان / Language",
         options=[Language.URDU, Language.ENGLISH],
         format_func=lambda x: "اردو (Urdu)" if x == Language.URDU else "English",
         index=0 if profile.preferred_language == Language.URDU else 1,
+        horizontal=True,
     )
     is_urdu = lang_choice == Language.URDU
 
+    st.markdown(
+        f"<div style='font-size:0.72rem;font-weight:700;text-transform:uppercase;"
+        f"letter-spacing:0.08em;color:#94A3B8;margin:0.9rem 0 0.35rem 0;'>"
+        f"{'مین مینو' if is_urdu else 'Navigation'}</div>",
+        unsafe_allow_html=True,
+    )
+
+    nav_items = [
+        ("dashboard", "📊", "ڈیش بورڈ" if is_urdu else "Dashboard"),
+        ("log", "➕", "ریڈنگ درج کریں" if is_urdu else "Log Reading"),
+        ("meds", "💊", "ادویات چیک ان" if is_urdu else "Meds Check-in"),
+        ("bot", "💬", "تعلیمی چیٹ بوٹ" if is_urdu else "Education Bot"),
+        ("profile", "📄", "پروفائل و رپورٹ" if is_urdu else "Profile & PDF"),
+    ]
+
+    for key, icon, label in nav_items:
+        is_active = st.session_state.active_page == key
+        btn_type = "primary" if is_active else "secondary"
+        if st.button(
+            f"{icon}  {label}",
+            key=f"nav_{key}",
+            use_container_width=True,
+            type=btn_type,
+        ):
+            st.session_state.active_page = key
+            st.rerun()
+
     st.divider()
     recorder_role = st.selectbox(
-        "ریڈنگ کون درج کر رہا ہے؟" if is_urdu else "Who is entering this reading?",
+        "ریڈنگ کون درج کر رہا ہے؟" if is_urdu else "Active Recorder",
         options=[RecorderRole.PATIENT, RecorderRole.CAREGIVER],
         format_func=(
             (lambda r: "مریض" if r == RecorderRole.PATIENT else "نگہداشت کنندہ / خاندان")
@@ -79,13 +124,13 @@ with st.sidebar:
         ),
     )
 
-    st.divider()
     st.markdown(
         f"""
-        <div style="background:#F1F5F9;padding:12px 14px;border-radius:12px;font-size:0.85rem;color:#334155;line-height:1.7;">
+        <div style="background:#F8FAFC;border:1px solid #E2E8F0;padding:11px 13px;border-radius:12px;
+                    font-size:0.8rem;color:#334155;line-height:1.65;margin-top:0.6rem;">
             <b>Demo ID:</b> <code>{profile.patient_id}</code><br>
             <b>{'عمر کا گروپ' if is_urdu else 'Age Band'}:</b> {profile.age_band.value}<br>
-            <b>{'موڈ' if is_urdu else 'Mode'}:</b> {'مصنوعی ڈیمو ڈیٹا' if is_urdu else 'Synthetic Demo Data'}
+            <b>{'موڈ' if is_urdu else 'Mode'}:</b> {'مصنوعی ڈیٹا' if is_urdu else 'Synthetic Only'}
         </div>
         """,
         unsafe_allow_html=True,
@@ -101,7 +146,7 @@ font_css = "'Noto Nastaliq Urdu', 'Inter', sans-serif" if is_urdu else "'Inter',
 st.markdown(
     f"""
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Nastaliq+Urdu:wght@400;600;700&display=swap');
 
     html, body, [class*="css"] {{
         font-family: {font_css};
@@ -111,32 +156,62 @@ st.markdown(
         {direction_css}
     }}
     .block-container {{
-        padding-top: 1.25rem;
+        padding-top: 1.4rem;
         padding-bottom: 2.5rem;
-        max-width: 1140px;
+        max-width: 1120px;
+    }}
+
+    /* Sidebar Surface */
+    section[data-testid="stSidebar"] {{
+        background: #FFFFFF;
+        border-right: 1px solid #E2E8F0;
+    }}
+    section[data-testid="stSidebar"] .stButton > button {{
+        justify-content: flex-start;
+        border-radius: 12px;
+        padding: 0.6rem 0.9rem;
+        font-size: 0.94rem;
+        font-weight: 600;
+        border: 1px solid transparent;
+        margin-bottom: 0.15rem;
+        transition: all 0.15s ease;
+    }}
+    section[data-testid="stSidebar"] .stButton > button[kind="secondary"] {{
+        background: transparent;
+        color: #334155;
+        box-shadow: none;
+    }}
+    section[data-testid="stSidebar"] .stButton > button[kind="secondary"]:hover {{
+        background: #F1F5F9;
+        color: #0F766E;
+    }}
+    section[data-testid="stSidebar"] .stButton > button[kind="primary"] {{
+        background: linear-gradient(135deg, #0D9488 0%, #0F766E 100%);
+        color: #FFFFFF;
+        box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28);
     }}
 
     /* Hero Header */
     .hero {{
         background: linear-gradient(135deg, #0D9488 0%, #0F766E 55%, #115E59 100%);
         color: #FFFFFF;
-        padding: 1.7rem 2rem;
+        padding: 1.45rem 1.85rem;
         border-radius: 20px;
-        box-shadow: 0 12px 28px -10px rgba(13, 148, 136, 0.45);
-        margin-bottom: 1rem;
+        box-shadow: 0 12px 26px -12px rgba(13, 148, 136, 0.5);
+        margin-bottom: 0.9rem;
     }}
     .hero h1 {{
-        margin: 0 0 0.35rem 0;
-        font-size: 1.9rem;
-        font-weight: 700;
+        margin: 0 0 0.25rem 0;
+        font-size: 1.75rem;
+        font-weight: 800;
         color: #FFFFFF;
-        line-height: 1.4;
+        line-height: 1.35;
     }}
     .hero p {{
         margin: 0;
-        font-size: 0.98rem;
+        font-size: 0.95rem;
         color: rgba(255,255,255,0.92);
-        line-height: 1.65;
+        line-height: 1.6;
     }}
 
     /* Demo Notice */
@@ -144,38 +219,33 @@ st.markdown(
         background: #FEF3C7;
         border: 1px solid #FDE68A;
         color: #92400E;
-        padding: 0.65rem 1.1rem;
+        padding: 0.6rem 1rem;
         border-radius: 12px;
-        font-size: 0.88rem;
+        font-size: 0.86rem;
         font-weight: 500;
-        margin-bottom: 1.2rem;
-        line-height: 1.6;
+        margin-bottom: 1.25rem;
+        line-height: 1.55;
     }}
 
-    /* Clean KPI Cards */
+    /* KPI Cards */
     .stat-card {{
         background: #FFFFFF;
         border: 1px solid #E2E8F0;
         border-radius: 16px;
-        padding: 1.15rem 1.25rem;
+        padding: 1.1rem 1.25rem;
         box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
         margin-bottom: 0.9rem;
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }}
-    .stat-card:hover {{
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
     }}
     .stat-label {{
         color: #64748B;
-        font-size: 0.82rem;
+        font-size: 0.8rem;
         font-weight: 600;
-        margin-bottom: 0.35rem;
+        margin-bottom: 0.3rem;
     }}
     .stat-value {{
         color: #0F172A;
-        font-size: 1.55rem;
-        font-weight: 700;
+        font-size: 1.5rem;
+        font-weight: 800;
         line-height: 1.25;
     }}
     .stat-sub {{
@@ -185,40 +255,14 @@ st.markdown(
         margin-top: 0.25rem;
     }}
 
-    /* Section Card */
     .section-title {{
-        font-size: 1.18rem;
+        font-size: 1.15rem;
         font-weight: 700;
         color: #0F172A;
-        margin: 0.4rem 0 0.75rem 0;
+        margin: 0.4rem 0 0.7rem 0;
     }}
 
-    /* Modern Pill Tabs */
-    .stTabs [data-baseweb="tab-list"] {{
-        gap: 0.4rem;
-        background: #FFFFFF;
-        padding: 0.45rem;
-        border-radius: 16px;
-        border: 1px solid #E2E8F0;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-        margin-bottom: 0.5rem;
-        overflow-x: auto;
-    }}
-    .stTabs [data-baseweb="tab"] {{
-        border-radius: 12px;
-        padding: 0.55rem 1.05rem;
-        font-weight: 600;
-        font-size: 0.92rem;
-        color: #475569;
-        border: none;
-    }}
-    .stTabs [aria-selected="true"] {{
-        background: #0F766E !important;
-        color: #FFFFFF !important;
-        box-shadow: 0 4px 12px rgba(15, 118, 110, 0.28);
-    }}
-
-    /* Forms */
+    /* Forms & Primary Action Buttons */
     div[data-testid="stForm"] {{
         background: #FFFFFF;
         border: 1px solid #E2E8F0;
@@ -226,18 +270,19 @@ st.markdown(
         padding: 1.4rem;
         box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     }}
-
-    /* Primary Buttons */
-    .stButton > button, .stFormSubmitButton > button, .stDownloadButton > button {{
+    .block-container .stButton > button,
+    .stFormSubmitButton > button,
+    .stDownloadButton > button {{
         border-radius: 12px;
         font-weight: 600;
         padding: 0.55rem 1.25rem;
         border: none;
         background: #0F766E;
         color: #FFFFFF;
-        box-shadow: 0 3px 8px rgba(15, 118, 110, 0.2);
     }}
-    .stButton > button:hover, .stFormSubmitButton > button:hover, .stDownloadButton > button:hover {{
+    .block-container .stButton > button:hover,
+    .stFormSubmitButton > button:hover,
+    .stDownloadButton > button:hover {{
         background: #115E59;
         color: #FFFFFF;
     }}
@@ -270,9 +315,9 @@ st.markdown(
     }}
 
     @media (max-width: 768px) {{
-        .hero {{ padding: 1.2rem; }}
-        .hero h1 {{ font-size: 1.45rem; }}
-        .stat-value {{ font-size: 1.3rem; }}
+        .hero {{ padding: 1.15rem; }}
+        .hero h1 {{ font-size: 1.4rem; }}
+        .stat-value {{ font-size: 1.25rem; }}
     }}
     </style>
     """,
@@ -280,7 +325,7 @@ st.markdown(
 )
 
 # ---------------------------------------------------------------------------
-# Hero & Notice
+# Hero & Safety Notice
 # ---------------------------------------------------------------------------
 title_txt = "اردو کرونک کیئر کمپینین" if is_urdu else "Urdu Chronic-Care Companion"
 sub_txt = (
@@ -306,7 +351,7 @@ st.markdown(
 )
 
 # ---------------------------------------------------------------------------
-# Data Load
+# Load Data
 # ---------------------------------------------------------------------------
 readings = repo.get_readings(profile.patient_id)
 checkins = repo.get_medication_checkins(profile.patient_id)
@@ -315,18 +360,10 @@ glu_readings = [r for r in readings if r.reading_type == ReadingType.GLUCOSE]
 latest_bp = bp_readings[-1] if bp_readings else None
 latest_glu = glu_readings[-1] if glu_readings else None
 
-# ---------------------------------------------------------------------------
-# Clean Single-Language Tabs
-# ---------------------------------------------------------------------------
-tab_labels = (
-    ["📊 ڈیش بورڈ", "➕ ریڈنگ درج کریں", "💊 ادویات چیک ان", "💬 تعلیمی چیٹ بوٹ", "📄 پروفائل و رپورٹ"]
-    if is_urdu
-    else ["📊 Dashboard", "➕ Log Reading", "💊 Meds Check-in", "💬 Education Bot", "📄 Profile & PDF"]
-)
-tabs = st.tabs(tab_labels)
+page = st.session_state.active_page
 
-# === TAB 1: DASHBOARD ===
-with tabs[0]:
+# === PAGE 1: DASHBOARD ===
+if page == "dashboard":
     k1, k2, k3, k4 = st.columns(4)
     with k1:
         val = f"{latest_bp.systolic}/{latest_bp.diastolic}" if latest_bp else "—"
@@ -416,8 +453,9 @@ with tabs[0]:
             )
         st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
 
-# === TAB 2: LOG READING ===
-with tabs[1]:
+# === PAGE 2: LOG READING ===
+elif page == "log":
+    st.markdown(f'<div class="section-title">{"➕ نئی ریڈنگ درج کریں" if is_urdu else "➕ Log a New Reading"}</div>', unsafe_allow_html=True)
     r_type = st.radio(
         "ریڈنگ کی قسم" if is_urdu else "Reading Type",
         [ReadingType.BP, ReadingType.GLUCOSE],
@@ -506,9 +544,9 @@ with tabs[1]:
                 except ValidationError as e:
                     st.error(str(e))
 
-# === TAB 3: MEDICATION CHECK-IN ===
-with tabs[2]:
-    st.markdown(f'<div class="section-title">{"ادویات کا یومیہ چیک ان" if is_urdu else "Daily Medication Check-in"}</div>', unsafe_allow_html=True)
+# === PAGE 3: MEDICATION CHECK-IN ===
+elif page == "meds":
+    st.markdown(f'<div class="section-title">{"💊 ادویات کا یومیہ چیک ان" if is_urdu else "💊 Daily Medication Check-in"}</div>', unsafe_allow_html=True)
     st.write(
         "کیا آپ نے آج اپنی تجویز کردہ دوائیاں وقت پر لیں؟"
         if is_urdu
@@ -533,7 +571,7 @@ with tabs[2]:
             st.success("✅ چیک ان محفوظ ہو گیا۔" if is_urdu else "✅ Medication check-in saved.")
 
     st.divider()
-    st.markdown(f'<div class="section-title">{"ڈیمو ریمائنڈر" if is_urdu else "Demo Reminder Preference"}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="section-title">{"⏰ ڈیمو ریمائنڈر" if is_urdu else "⏰ Demo Reminder Preference"}</div>', unsafe_allow_html=True)
     c1, c2 = st.columns([2, 1])
     with c1:
         r_time = st.text_input("وقت (HH:MM)" if is_urdu else "Preferred BP Reminder Time (HH:MM)", value="08:00")
@@ -551,10 +589,10 @@ with tabs[2]:
             )
             st.info("ڈیمو ریمائنڈر محفوظ ہو گیا۔" if is_urdu else "Demo reminder saved (simulated only).")
 
-# === TAB 4: EDUCATIONAL CHATBOT ===
-with tabs[3]:
+# === PAGE 4: EDUCATIONAL CHATBOT ===
+elif page == "bot":
     st.markdown(
-        f'<div class="section-title">{"منظور شدہ تعلیمی چیٹ بوٹ" if is_urdu else "Approved Health Education Bot"}</div>',
+        f'<div class="section-title">{"💬 منظور شدہ تعلیمی چیٹ بوٹ" if is_urdu else "💬 Approved Health Education Bot"}</div>',
         unsafe_allow_html=True,
     )
     st.caption(
@@ -566,7 +604,6 @@ with tabs[3]:
     if "chat_history" not in st.session_state:
         st.session_state.chat_history = []
 
-    # Quick-tap starter questions
     starters = (
         ["بلڈ پریشر کیا ہے؟", "نہار منہ شوگر کیا ہے؟", "ریکارڈ کیوں رکھیں؟"]
         if is_urdu
@@ -586,7 +623,6 @@ with tabs[3]:
 
     active_question = selected_starter or (user_q if ask_clicked else None)
     if active_question and active_question.strip():
-        # Force Urdu reply if user typed Urdu script OR selected Urdu toggle
         reply_lang = Language.URDU if (is_urdu or contains_urdu(active_question)) else Language.ENGLISH
         resp = chatbot.answer(active_question, reply_lang)
         st.session_state.chat_history.append(
@@ -606,8 +642,9 @@ with tabs[3]:
             mode_lbl = "Groq AI" if item["ai"] else "Approved KB"
             st.markdown(f'<div class="chat-source">📚 {item["source"]} · {mode_lbl}</div>', unsafe_allow_html=True)
 
-# === TAB 5: PROFILE & PDF ===
-with tabs[4]:
+# === PAGE 5: PROFILE & PDF ===
+elif page == "profile":
+    st.markdown(f'<div class="section-title">{"📄 پروفائل اور ڈاکٹر کے لیے رپورٹ" if is_urdu else "📄 Profile & Doctor-Ready PDF"}</div>', unsafe_allow_html=True)
     col_p, col_pdf = st.columns([3, 2])
     with col_p:
         with st.form("profile_form"):
