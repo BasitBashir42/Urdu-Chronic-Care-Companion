@@ -16,7 +16,7 @@ class DoctorReportPDF(FPDF):
         self.cell(
             0,
             8,
-            f"Urdu Chronic-Care Companion (Synthetic Demo Report — Not a Clinical Diagnosis)   |   Page {self.page_no()}",
+            f"Urdu Chronic-Care Companion (Synthetic Demo Report - Not a Clinical Diagnosis)   |   Page {self.page_no()}",
             align="C",
         )
 
