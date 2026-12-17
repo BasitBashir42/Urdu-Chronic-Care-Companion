@@ -1,1 +1,43 @@
-
+{
+  "metadata": {
+    "kb_version": "0.1.0-draft",
+    "status": "PENDING_CLINICAL_REVIEW"
+  },
+  "entries": [
+    {
+      "id": "KB_BP_WHAT",
+      "source_title": "Draft Educational Guide — Blood Pressure Basics (Pending Clinical Review)",
+      "keywords": ["blood pressure", "bp", "systolic", "diastolic", "بلڈ پریشر", "فشار خون"],
+      "en": "Blood pressure is the force of blood pushing against your artery walls. It has two numbers: systolic (top number, when the heart beats) and diastolic (bottom number, when the heart rests between beats). It is measured in mmHg.",
+      "ur": "بلڈ پریشر وہ دباؤ ہے جو خون شریانوں کی دیواروں پر ڈالتا ہے۔ اس کے دو نمبر ہوتے ہیں: اوپر والا نمبر (Systolic) جب دل دھڑکتا ہے، اور نیچے والا نمبر (Diastolic) جب دل دو دھڑکنوں کے درمیان آرام کرتا ہے۔ اسے mmHg میں ناپا جاتا ہے۔"
+    },
+    {
+      "id": "KB_GLU_WHAT",
+      "source_title": "Draft Educational Guide — Blood Glucose Basics (Pending Clinical Review)",
+      "keywords": ["glucose", "sugar", "blood sugar", "شوگر", "گلوکوز", "بلڈ شوگر"],
+      "en": "Blood glucose (blood sugar) is the main sugar found in your blood and comes from the food you eat. It provides energy to your body. Tracking it helps you and your doctor see patterns over time. Common units are mg/dL and mmol/L.",
+      "ur": "بلڈ گلوکوز (بلڈ شوگر) وہ اہم شکر ہے جو آپ کے خون میں ہوتی ہے اور کھانے سے حاصل ہوتی ہے۔ یہ جسم کو توانائی دیتی ہے۔ اس کا ریکارڈ رکھنے سے آپ اور آپ کے ڈاکٹر کو وقت کے ساتھ تبدیلیاں سمجھنے میں مدد ملتی ہے۔ عام اکائیاں mg/dL اور mmol/L ہیں۔"
+    },
+    {
+      "id": "KB_FASTING",
+      "source_title": "Draft Educational Guide — Fasting Blood Glucose (Pending Clinical Review)",
+      "keywords": ["fasting", "empty stomach", "نہار منہ", "ناشتہ سے پہلے", "fasting glucose"],
+      "en": "Fasting blood glucose means checking your blood sugar after not eating or drinking anything except water for a period recommended by your doctor (often overnight before breakfast). Always record the context so your doctor can interpret it correctly.",
+      "ur": "نہار منہ (Fasting) شوگر کا مطلب ہے کہ ڈاکٹر کی ہدایت کے مطابق کچھ وقت (عام طور پر رات بھر ناشتے سے پہلے) پانی کے علاوہ کچھ کھائے پیے بغیر شوگر چیک کی جائے۔ ہمیشہ پیمائش کا وقت اور حالت لکھیں تاکہ ڈاکٹر اسے صحیح طرح سمجھ سکے۔"
+    },
+    {
+      "id": "KB_WHY_RECORD",
+      "source_title": "Draft Educational Guide — Why Keep Records (Pending Clinical Review)",
+      "keywords": ["record", "track", "why", "log", "ریکارڈ", "کیوں لکھیں", "نوٹ"],
+      "en": "Keeping regular, dated records of blood pressure and glucose gives your doctor a clearer picture than a single clinic visit. It helps show trends, missing days, and whether readings were taken by you or a family member.",
+      "ur": "بلڈ پریشر اور شوگر کا باقاعدہ اور تاریخ وار ریکارڈ رکھنے سے آپ کے ڈاکٹر کو کلینک کے صرف ایک معائنے کے مقابلے میں زیادہ واضح صورتحال نظر آتی ہے۔"
+    },
+    {
+      "id": "KB_DOCTOR_SHARE",
+      "source_title": "Draft Educational Guide — Preparing for Doctor Visits (Pending Clinical Review)",
+      "keywords": ["doctor", "share", "report", "pdf", "ڈاکٹر", "رپورٹ", "مشورہ"],
+      "en": "Bring your chronological BP and glucose log, the measurement context (such as fasting or after meal), any symptoms or notes, and whether you took your prescribed medicines as planned. You can download a PDF summary from this app to share manually.",
+      "ur": "ڈاکٹر کے پاس جاتے وقت اپنا تاریخ وار بلڈ پریشر اور شوگر ریکارڈ، پیمائش کی حالت (نہار منہ یا کھانے کے بعد)، علامات یا نوٹس، اور ادویات کے باقاعدہ استعمال کی معلومات ساتھ لے کر جائیں۔"
+    }
+  ]
+}
