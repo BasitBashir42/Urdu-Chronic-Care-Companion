@@ -3,7 +3,6 @@ from __future__ import annotations
 from datetime import date, datetime, timezone
 import re
 
-import pandas as pd
 import streamlit as st
 from pydantic import ValidationError
 
@@ -63,18 +62,13 @@ if "active_page" not in st.session_state:
 # ---------------------------------------------------------------------------
 with st.sidebar:
     st.markdown(
-        """
-        <div style="background:linear-gradient(135deg,#059669 0%,#0D9488 100%);
-                    padding:1rem 1.1rem;border-radius:16px;margin-bottom:1rem;
-                    box-shadow:0 8px 20px rgba(5,150,105,0.35);">
-            <div style="font-size:1.25rem;font-weight:800;color:#FFFFFF;letter-spacing:-0.01em;">
-                🩺 Care Companion
-            </div>
-            <div style="font-size:0.78rem;color:#D1FAE5;margin-top:0.15rem;">
-                Diabetes &amp; BP Support · Demo
-            </div>
-        </div>
-        """,
+        '<div style="background:linear-gradient(135deg,#059669 0%,#0D9488 100%);'
+        'padding:1rem 1.1rem;border-radius:16px;margin-bottom:1rem;'
+        'box-shadow:0 8px 20px rgba(5,150,105,0.35);">'
+        '<div style="font-size:1.25rem;font-weight:800;color:#FFFFFF;letter-spacing:-0.01em;">'
+        '🩺 Care Companion</div>'
+        '<div style="font-size:0.78rem;color:#D1FAE5;margin-top:0.15rem;">'
+        'Diabetes &amp; BP Support · Demo</div></div>',
         unsafe_allow_html=True,
     )
 
@@ -99,7 +93,8 @@ with st.sidebar:
         ("log", "🩺", "نئی ریڈنگ شامل کریں" if is_urdu else "Add BP & Sugar Reading"),
         ("meds", "💊", "روزانہ ادویات چیک" if is_urdu else "Daily Medicine Check"),
         ("guide", "💡", "صحت سے متعلق سوالات" if is_urdu else "Health Guide (Q&A)"),
-        ("profile", "📋", "پروفائل اور ڈاکٹر رپورٹ" if is_urdu else "My Profile & Doctor Report"),
+        ("profile", "👤", "میرا پروفائل" if is_urdu else "My Profile"),
+        ("report", "📄", "ڈاکٹر رپورٹ (PDF)" if is_urdu else "Doctor Report (PDF)"),
     ]
 
     for key, icon, label in nav_items:
@@ -127,15 +122,12 @@ with st.sidebar:
     )
 
     st.markdown(
-        f"""
-        <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(148,163,184,0.2);
-                    padding:12px 14px;border-radius:14px;font-size:0.8rem;color:#E2E8F0;
-                    line-height:1.75;margin-top:0.75rem;">
-            <span style="color:#6EE7B7;font-weight:700;">●</span> <b>Demo ID:</b> <code>{profile.patient_id}</code><br>
-            <b>{'عمر کا گروپ' if is_urdu else 'Age Band'}:</b> {profile.age_band.value}<br>
-            <b>{'موڈ' if is_urdu else 'Data Mode'}:</b> {'مصنوعی ڈیٹا' if is_urdu else 'Synthetic Only'}
-        </div>
-        """,
+        f'<div style="background:rgba(255,255,255,0.06);border:1px solid rgba(148,163,184,0.2);'
+        f'padding:12px 14px;border-radius:14px;font-size:0.8rem;color:#E2E8F0;'
+        f'line-height:1.75;margin-top:0.75rem;">'
+        f'<span style="color:#6EE7B7;font-weight:700;">●</span> <b>Demo ID:</b> <code>{profile.patient_id}</code><br>'
+        f'<b>{"عمر کا گروپ" if is_urdu else "Age Band"}:</b> {profile.age_band.value}<br>'
+        f'<b>{"موڈ" if is_urdu else "Data Mode"}:</b> {"مصنوعی ڈیٹا" if is_urdu else "Synthetic Only"}</div>',
         unsafe_allow_html=True,
     )
 
@@ -357,13 +349,8 @@ notice_txt = (
 )
 
 st.markdown(
-    f"""
-    <div class="hero">
-        <h1>🩺 {title_txt}</h1>
-        <p>{sub_txt}</p>
-    </div>
-    <div class="notice-pill">{notice_txt}</div>
-    """,
+    f'<div class="hero"><h1>🩺 {title_txt}</h1><p>{sub_txt}</p></div>'
+    f'<div class="notice-pill">{notice_txt}</div>',
     unsafe_allow_html=True,
 )
 
@@ -449,26 +436,49 @@ if page == "overview":
     )
 
     if readings:
-        st.markdown(f'<div class="section-title">{"حالیہ ریکارڈ" if is_urdu else "Recent History"}</div>', unsafe_allow_html=True)
-        rows = []
+        st.markdown(
+            f'<div class="section-title">{"🕒 حالیہ ریکارڈ" if is_urdu else "🕒 Recent History"}</div>',
+            unsafe_allow_html=True,
+        )
         for r in reversed(readings[-10:]):
-            value_str = (
-                f"{r.systolic}/{r.diastolic} {r.unit}"
-                if r.reading_type == ReadingType.BP
-                else f"{r.glucose_value:g} {r.unit}"
+            is_bp = r.reading_type == ReadingType.BP
+            accent = "#059669" if is_bp else "#2563EB"
+            badge_bg = "#ECFDF5" if is_bp else "#EFF6FF"
+            badge_text = ("بلڈ پریشر" if is_urdu else "Blood Pressure") if is_bp else ("بلڈ شوگر" if is_urdu else "Blood Glucose")
+            icon = "❤️" if is_bp else "💧"
+            value_str = f"{r.systolic}/{r.diastolic} {r.unit}" if is_bp else f"{r.glucose_value:g} {r.unit}"
+            ctx_html = (
+                f'<span style="background:#F1F5F9;color:#334155;padding:3px 10px;border-radius:999px;font-size:0.78rem;font-weight:600;">'
+                f'{r.glucose_context.value.replace("_", " ").title()}</span>'
+                if r.glucose_context
+                else ""
             )
-            ctx_str = r.glucose_context.value.replace("_", " ").title() if r.glucose_context else "—"
-            rows.append(
-                {
-                    "Date (UTC)": r.measured_at.strftime("%Y-%m-%d %H:%M"),
-                    "Type": "BP" if r.reading_type == ReadingType.BP else "Glucose",
-                    "Reading": value_str,
-                    "Context": ctx_str,
-                    "Entered By": r.entered_by_role.value.title(),
-                    "Notes": r.notes or "—",
-                }
+            role_html = (
+                f'<span style="background:#FEF3C7;color:#92400E;padding:3px 10px;border-radius:999px;font-size:0.78rem;font-weight:600;">'
+                f'👤 {r.entered_by_role.value.title()}</span>'
             )
-        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+            note_html = (
+                f'<div style="color:#475569;font-size:0.84rem;margin-top:6px;">📝 {r.notes}</div>'
+                if r.notes
+                else ""
+            )
+            card_html = (
+                f'<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-left:5px solid {accent};'
+                f'border-radius:14px;padding:12px 16px;margin-bottom:10px;'
+                f'box-shadow:0 2px 8px rgba(15,23,42,0.04);display:flex;'
+                f'flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">'
+                f'<div style="min-width:200px;">'
+                f'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">'
+                f'<span style="background:{badge_bg};color:{accent};padding:3px 10px;border-radius:999px;font-size:0.78rem;font-weight:700;">'
+                f'{icon} {badge_text}</span>'
+                f'<span style="color:#64748B;font-size:0.8rem;">{r.measured_at.strftime("%d %b %Y · %H:%M UTC")}</span>'
+                f'</div>{note_html}</div>'
+                f'<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">'
+                f'{ctx_html}{role_html}'
+                f'<span style="font-size:1.22rem;font-weight:800;color:#0F172A;min-width:110px;text-align:right;">'
+                f'{value_str}</span></div></div>'
+            )
+            st.markdown(card_html, unsafe_allow_html=True)
 
 # === PAGE 2: ADD BP & SUGAR READING ===
 elif page == "log":
@@ -659,72 +669,78 @@ elif page == "guide":
             mode_lbl = "Groq AI" if item["ai"] else "Approved KB"
             st.markdown(f'<div class="chat-source">📚 {item["source"]} · {mode_lbl}</div>', unsafe_allow_html=True)
 
-# === PAGE 5: MY PROFILE & DOCTOR REPORT ===
+# === PAGE 5: MY PROFILE ===
 elif page == "profile":
-    st.markdown(f'<div class="section-title">{"📋 پروفائل اور ڈاکٹر رپورٹ" if is_urdu else "📋 My Profile & Doctor Report"}</div>', unsafe_allow_html=True)
-    col_p, col_pdf = st.columns([3, 2])
-    with col_p:
-        with st.form("profile_form"):
-            st.markdown(f"#### {'مریض ڈیمو پروفائل' if is_urdu else 'Patient Demo Profile'}")
-            age_band = st.selectbox(
-                "عمر کا گروپ" if is_urdu else "Age Band",
-                list(AgeBand),
-                index=list(AgeBand).index(profile.age_band),
-                format_func=lambda a: a.value,
-            )
-            conditions = st.selectbox(
-                "موجودہ بیماریاں" if is_urdu else "Conditions",
-                list(ConditionType),
-                index=list(ConditionType).index(profile.conditions),
-                format_func=lambda c: c.value.replace("_", " ").title(),
-            )
-            allergy = st.selectbox(
-                "الرجی کی صورتحال" if is_urdu else "Allergy Status",
-                list(AllergyStatus),
-                index=list(AllergyStatus).index(profile.allergy_status),
-                format_func=lambda a: a.value.replace("_", " ").title(),
-            )
-            consent = st.checkbox(
-                "ڈیمو رضامندی: میں سمجھتا ہوں کہ یہ صرف مصنوعی ڈیٹا ہے۔"
-                if is_urdu
-                else "Demo Consent: I understand this uses synthetic data only.",
-                value=profile.demo_consent,
-            )
-            if st.form_submit_button("پروفائل اپ ڈیٹ کریں" if is_urdu else "Update Profile"):
-                try:
-                    repo.save_profile(
-                        PatientProfile(
-                            patient_id=profile.patient_id,
-                            age_band=age_band,
-                            conditions=conditions,
-                            preferred_language=lang_choice,
-                            allergy_status=allergy,
-                            demo_consent=consent,
-                        )
+    st.markdown(f'<div class="section-title">{"👤 میرا پروفائل" if is_urdu else "👤 My Profile"}</div>', unsafe_allow_html=True)
+    with st.form("profile_form"):
+        st.markdown(f"#### {'مریض ڈیمو پروفائل' if is_urdu else 'Patient Demo Profile'}")
+        age_band = st.selectbox(
+            "عمر کا گروپ" if is_urdu else "Age Band",
+            list(AgeBand),
+            index=list(AgeBand).index(profile.age_band),
+            format_func=lambda a: a.value,
+        )
+        conditions = st.selectbox(
+            "موجودہ بیماریاں" if is_urdu else "Conditions",
+            list(ConditionType),
+            index=list(ConditionType).index(profile.conditions),
+            format_func=lambda c: c.value.replace("_", " ").title(),
+        )
+        allergy = st.selectbox(
+            "الرجی کی صورتحال" if is_urdu else "Allergy Status",
+            list(AllergyStatus),
+            index=list(AllergyStatus).index(profile.allergy_status),
+            format_func=lambda a: a.value.replace("_", " ").title(),
+        )
+        consent = st.checkbox(
+            "ڈیمو رضامندی: میں سمجھتا ہوں کہ یہ صرف مصنوعی ڈیٹا ہے۔"
+            if is_urdu
+            else "Demo Consent: I understand this uses synthetic data only.",
+            value=profile.demo_consent,
+        )
+        if st.form_submit_button("پروفائل اپ ڈیٹ کریں" if is_urdu else "Update Profile"):
+            try:
+                repo.save_profile(
+                    PatientProfile(
+                        patient_id=profile.patient_id,
+                        age_band=age_band,
+                        conditions=conditions,
+                        preferred_language=lang_choice,
+                        allergy_status=allergy,
+                        demo_consent=consent,
                     )
-                    st.success("✅ پروفائل اپ ڈیٹ ہو گیا۔" if is_urdu else "✅ Profile updated.")
-                except ValidationError as e:
-                    st.error(str(e))
+                )
+                st.success("✅ پروفائل اپ ڈیٹ ہو گیا۔" if is_urdu else "✅ Profile updated.")
+            except ValidationError as e:
+                st.error(str(e))
 
-    with col_pdf:
-        st.markdown(
-            f"""
-            <div class="stat-card">
-                <div class="stat-label">{'ڈاکٹر کے لیے رپورٹ' if is_urdu else 'Doctor-Ready Report'}</div>
-                <div class="stat-value">PDF Summary</div>
-                <div class="stat-sub" style="color:#475569;margin-top:0.5rem;font-weight:400;">
-                    {'اس میں ڈیمو آئی ڈی، عمر کا گروپ، بلڈ پریشر اور شوگر کا مکمل ریکارڈ اور ادویات چیک ان شامل ہیں۔'
-                    if is_urdu
-                    else 'Includes Demo ID, age band, BP & glucose history, units, context, Patient/Caregiver attribution, medication check-ins, and disclaimer.'}
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-        st.download_button(
-            "📥 ڈاکٹر کے لیے PDF ڈاؤن لوڈ کریں" if is_urdu else "📥 Download Doctor-Ready PDF",
-            data=generate_doctor_pdf(profile, readings, checkins, days=14),
-            file_name=f"{profile.patient_id}_summary.pdf",
-            mime="application/pdf",
-            use_container_width=True,
-        )
+# === PAGE 6: DOCTOR REPORT (PDF) ===
+elif page == "report":
+    st.markdown(f'<div class="section-title">{"📄 ڈاکٹر رپورٹ (PDF)" if is_urdu else "📄 Doctor Report (PDF)"}</div>', unsafe_allow_html=True)
+    pdf_desc = (
+        "اس رپورٹ میں ڈیمو آئی ڈی، عمر کا گروپ، بلڈ پریشر اور شوگر کا مکمل ریکارڈ اور ادویات چیک ان شامل ہیں۔"
+        if is_urdu
+        else "Includes Demo ID, age band, BP &amp; glucose history, units, context, Patient/Caregiver attribution, medication check-ins, and disclaimer."
+    )
+    st.markdown(
+        f'<div class="stat-card">'
+        f'<div class="stat-label">{"ڈاکٹر کے لیے تیار رپورٹ" if is_urdu else "Doctor-Ready Summary"}</div>'
+        f'<div class="stat-value">PDF Report</div>'
+        f'<div class="stat-sub" style="color:#475569;margin-top:0.5rem;font-weight:400;">{pdf_desc}</div>'
+        f'</div>',
+        unsafe_allow_html=True,
+    )
+    report_days = st.radio(
+        "رپورٹ کا دورانیہ" if is_urdu else "Report Period",
+        [7, 14, 30],
+        index=1,
+        horizontal=True,
+        format_func=(lambda d: f"پچھلے {d} دن") if is_urdu else (lambda d: f"Last {d} Days"),
+    )
+    st.download_button(
+        "📥 ڈاکٹر کے لیے PDF ڈاؤن لوڈ کریں" if is_urdu else "📥 Download Doctor-Ready PDF",
+        data=generate_doctor_pdf(profile, readings, checkins, days=report_days),
+        file_name=f"{profile.patient_id}_summary_{report_days}d.pdf",
+        mime="application/pdf",
+        use_container_width=True,
+    )
