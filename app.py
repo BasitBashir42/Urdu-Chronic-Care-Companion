@@ -449,26 +449,58 @@ if page == "overview":
     )
 
     if readings:
-        st.markdown(f'<div class="section-title">{"حالیہ ریکارڈ" if is_urdu else "Recent History"}</div>', unsafe_allow_html=True)
-        rows = []
+        st.markdown(
+            f'<div class="section-title">{"🕒 حالیہ ریکارڈ" if is_urdu else "🕒 Recent History"}</div>',
+            unsafe_allow_html=True,
+        )
         for r in reversed(readings[-10:]):
-            value_str = (
-                f"{r.systolic}/{r.diastolic} {r.unit}"
-                if r.reading_type == ReadingType.BP
-                else f"{r.glucose_value:g} {r.unit}"
+            is_bp = r.reading_type == ReadingType.BP
+            accent = "#059669" if is_bp else "#2563EB"
+            badge_bg = "#ECFDF5" if is_bp else "#EFF6FF"
+            badge_text = ("بلڈ پریشر" if is_urdu else "Blood Pressure") if is_bp else ("بلڈ شوگر" if is_urdu else "Blood Glucose")
+            icon = "❤️" if is_bp else "💧"
+            value_str = f"{r.systolic}/{r.diastolic} {r.unit}" if is_bp else f"{r.glucose_value:g} {r.unit}"
+            ctx_html = (
+                f'<span style="background:#F1F5F9;color:#334155;padding:3px 10px;border-radius:999px;font-size:0.78rem;font-weight:600;">'
+                f'{r.glucose_context.value.replace("_", " ").title()}</span>'
+                if r.glucose_context
+                else ""
             )
-            ctx_str = r.glucose_context.value.replace("_", " ").title() if r.glucose_context else "—"
-            rows.append(
-                {
-                    "Date (UTC)": r.measured_at.strftime("%Y-%m-%d %H:%M"),
-                    "Type": "BP" if r.reading_type == ReadingType.BP else "Glucose",
-                    "Reading": value_str,
-                    "Context": ctx_str,
-                    "Entered By": r.entered_by_role.value.title(),
-                    "Notes": r.notes or "—",
-                }
+            role_html = (
+                f'<span style="background:#FEF3C7;color:#92400E;padding:3px 10px;border-radius:999px;font-size:0.78rem;font-weight:600;">'
+                f'👤 {r.entered_by_role.value.title()}</span>'
             )
-        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+            note_html = (
+                f'<div style="color:#475569;font-size:0.84rem;margin-top:6px;">📝 {r.notes}</div>'
+                if r.notes
+                else ""
+            )
+            st.markdown(
+                f"""
+                <div style="background:#FFFFFF;border:1px solid #E2E8F0;border-left:5px solid {accent};
+                            border-radius:14px;padding:12px 16px;margin-bottom:10px;
+                            box-shadow:0 2px 8px rgba(15,23,42,0.04);display:flex;
+                            flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+                    <div style="min-width:200px;">
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <span style="background:{badge_bg};color:{accent};padding:3px 10px;border-radius:999px;font-size:0.78rem;font-weight:700;">
+                                {icon} {badge_text}
+                            </span>
+                            <span style="color:#64748B;font-size:0.8rem;">{r.measured_at.strftime("%d %b %Y · %H:%M UTC")}</span>
+                        </div>
+                        {note_html}
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                        {ctx_html}
+                        {role_html}
+                        <span style="font-size:1.22rem;font-weight:800;color:#0F172A;min-width:110px;text-align:right;">
+                            {value_str}
+                        </span>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
 # === PAGE 2: ADD BP & SUGAR READING ===
 elif page == "log":
