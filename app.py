@@ -79,24 +79,48 @@ with tabs[0]:
     c1, c2 = st.columns(2)
     with c1:
         bp_fig = build_bp_chart(readings, days)
-        st.plotly_chart(bp_fig, use_container_width=True) if bp_fig else st.info("No BP records in this window.")
+        if bp_fig:
+            st.plotly_chart(bp_fig, use_container_width=True)
+        else:
+            st.info("No BP records in this window.")
     with c2:
         glu_fig = build_glucose_chart(readings, days)
-        st.plotly_chart(glu_fig, use_container_width=True) if glu_fig else st.info("No glucose records in this window.")
+        if glu_fig:
+            st.plotly_chart(glu_fig, use_container_width=True)
+        else:
+            st.info("No glucose records in this window.")
 
 with tabs[1]:
-    r_type = st.radio("ریڈنگ کی قسم / Reading Type", [ReadingType.BP, ReadingType.GLUCOSE], format_func=lambda t: "بلڈ پریشر (BP)" if t == ReadingType.BP else "بلڈ شوگر (Glucose)", horizontal=True)
+    r_type = st.radio(
+        "ریڈنگ کی قسم / Reading Type",
+        [ReadingType.BP, ReadingType.GLUCOSE],
+        format_func=lambda t: "بلڈ پریشر (BP)" if t == ReadingType.BP else "بلڈ شوگر (Glucose)",
+        horizontal=True,
+    )
     if r_type == ReadingType.BP:
         with st.form("bp_form"):
             c1, c2 = st.columns(2)
             systolic = c1.number_input("Systolic (mmHg)", 40, 320, 128)
             diastolic = c2.number_input("Diastolic (mmHg)", 20, 220, 82)
-            bp_symptoms = st.multiselect("ہنگامی علامات (اگر ہوں) / Emergency Symptoms", ["chest_pain", "shortness_of_breath", "back_pain", "numbness", "weakness", "vision_change", "difficulty_speaking"])
+            bp_symptoms = st.multiselect(
+                "ہنگامی علامات (اگر ہوں) / Emergency Symptoms",
+                ["chest_pain", "shortness_of_breath", "back_pain", "numbness", "weakness", "vision_change", "difficulty_speaking"],
+            )
             is_repeat = st.checkbox("یہ دوبارہ لی گئی ریڈنگ ہے / Repeat reading after 1+ minute")
             notes = st.text_input("نوٹس (اختیاری) / Optional Note")
             if st.form_submit_button("محفوظ کریں / Save BP Reading"):
                 try:
-                    rec = ReadingRecord(patient_id=profile.patient_id, reading_type=ReadingType.BP, systolic=int(systolic), diastolic=int(diastolic), unit="mmHg", measured_at=datetime.now(timezone.utc), entered_by_role=recorder_role, symptoms=bp_symptoms, notes=notes or None)
+                    rec = ReadingRecord(
+                        patient_id=profile.patient_id,
+                        reading_type=ReadingType.BP,
+                        systolic=int(systolic),
+                        diastolic=int(diastolic),
+                        unit="mmHg",
+                        measured_at=datetime.now(timezone.utc),
+                        entered_by_role=recorder_role,
+                        symptoms=bp_symptoms,
+                        notes=notes or None,
+                    )
                     repo.add_reading(rec)
                     res = safety_engine.evaluate(rec, lang_choice, is_repeat_high_bp=is_repeat)
                     if res.safety_event:
@@ -113,12 +137,29 @@ with tabs[1]:
             c1, c2, c3 = st.columns(3)
             g_val = c1.number_input("Glucose Value", 1.0, 900.0, 115.0)
             g_unit = c2.selectbox("Unit", [GlucoseUnit.MG_DL.value, GlucoseUnit.MMOL_L.value])
-            g_ctx = c3.selectbox("Context", list(GlucoseContext), format_func=lambda x: x.value.replace("_", " ").title())
-            g_symptoms = st.multiselect("ہنگامی علامات (اگر ہوں) / Emergency Symptoms", ["confusion", "seizure", "unconsciousness", "unable_to_swallow"])
+            g_ctx = c3.selectbox(
+                "Context",
+                list(GlucoseContext),
+                format_func=lambda x: x.value.replace("_", " ").title(),
+            )
+            g_symptoms = st.multiselect(
+                "ہنگامی علامات (اگر ہوں) / Emergency Symptoms",
+                ["confusion", "seizure", "unconsciousness", "unable_to_swallow"],
+            )
             notes = st.text_input("نوٹس (اختیاری) / Optional Note")
             if st.form_submit_button("محفوظ کریں / Save Glucose Reading"):
                 try:
-                    rec = ReadingRecord(patient_id=profile.patient_id, reading_type=ReadingType.GLUCOSE, glucose_value=float(g_val), unit=g_unit, glucose_context=g_ctx, measured_at=datetime.now(timezone.utc), entered_by_role=recorder_role, symptoms=g_symptoms, notes=notes or None)
+                    rec = ReadingRecord(
+                        patient_id=profile.patient_id,
+                        reading_type=ReadingType.GLUCOSE,
+                        glucose_value=float(g_val),
+                        unit=g_unit,
+                        glucose_context=g_ctx,
+                        measured_at=datetime.now(timezone.utc),
+                        entered_by_role=recorder_role,
+                        symptoms=g_symptoms,
+                        notes=notes or None,
+                    )
                     repo.add_reading(rec)
                     res = safety_engine.evaluate(rec, lang_choice)
                     if res.safety_event:
@@ -134,35 +175,86 @@ with tabs[1]:
 with tabs[2]:
     st.subheader("Did you take your prescribed medicines as planned today?")
     with st.form("med_form"):
-        status = st.radio("Select option", list(MedicationStatus), format_func=lambda s: s.value.replace("_", " ").title(), horizontal=True)
+        status = st.radio(
+            "Select option",
+            list(MedicationStatus),
+            format_func=lambda s: s.value.replace("_", " ").title(),
+            horizontal=True,
+        )
         if st.form_submit_button("Save Daily Check-in"):
-            repo.save_medication_checkin(MedicationCheckIn(patient_id=profile.patient_id, checkin_date=date.today(), status=status, entered_by_role=recorder_role))
+            repo.save_medication_checkin(
+                MedicationCheckIn(
+                    patient_id=profile.patient_id,
+                    checkin_date=date.today(),
+                    status=status,
+                    entered_by_role=recorder_role,
+                )
+            )
             st.success("Medication check-in saved.")
     st.divider()
     r_time = st.text_input("Demo Reminder Time (HH:MM)", value="08:00")
     if st.button("Save Demo Reminder"):
-        repo.save_reminder(ReminderPreference(patient_id=profile.patient_id, reminder_type=ReminderType.BP, preferred_time=r_time, demo_only=True))
+        repo.save_reminder(
+            ReminderPreference(
+                patient_id=profile.patient_id,
+                reminder_type=ReminderType.BP,
+                preferred_time=r_time,
+                demo_only=True,
+            )
+        )
         st.info("Demo reminder saved (simulated only).")
 
 with tabs[3]:
     user_q = st.text_input("سوال لکھیں / Ask a question (e.g., What is blood pressure?)")
     if st.button("جواب حاصل کریں / Ask"):
         resp = chatbot.answer(user_q, lang_choice)
-        st.warning(resp.answer) if resp.status == "refused" else st.info(resp.answer)
+        if resp.status == "refused":
+            st.warning(resp.answer)
+        else:
+            st.info(resp.answer)
         if resp.source_title:
             st.caption(f"Source: {resp.source_title} | AI used: {resp.used_ai}")
 
 with tabs[4]:
     with st.form("profile_form"):
-        age_band = st.selectbox("Age Band", list(AgeBand), index=list(AgeBand).index(profile.age_band))
-        conditions = st.selectbox("Conditions", list(ConditionType), index=list(ConditionType).index(profile.conditions))
-        allergy = st.selectbox("Allergy Status", list(AllergyStatus), index=list(AllergyStatus).index(profile.allergy_status))
+        age_band = st.selectbox(
+            "Age Band",
+            list(AgeBand),
+            index=list(AgeBand).index(profile.age_band),
+            format_func=lambda a: a.value,
+        )
+        conditions = st.selectbox(
+            "Conditions",
+            list(ConditionType),
+            index=list(ConditionType).index(profile.conditions),
+            format_func=lambda c: c.value.replace("_", " ").title(),
+        )
+        allergy = st.selectbox(
+            "Allergy Status",
+            list(AllergyStatus),
+            index=list(AllergyStatus).index(profile.allergy_status),
+            format_func=lambda a: a.value.replace("_", " ").title(),
+        )
         consent = st.checkbox("Demo Consent: Synthetic data only.", value=profile.demo_consent)
         if st.form_submit_button("Update Profile"):
             try:
-                repo.save_profile(PatientProfile(patient_id=profile.patient_id, age_band=age_band, conditions=conditions, preferred_language=lang_choice, allergy_status=allergy, demo_consent=consent))
+                repo.save_profile(
+                    PatientProfile(
+                        patient_id=profile.patient_id,
+                        age_band=age_band,
+                        conditions=conditions,
+                        preferred_language=lang_choice,
+                        allergy_status=allergy,
+                        demo_consent=consent,
+                    )
+                )
                 st.success("Profile updated.")
             except ValidationError as e:
                 st.error(str(e))
     st.divider()
-    st.download_button("ڈاکٹر کے لیے PDF ڈاؤن لوڈ کریں / Download Doctor-Ready PDF", data=generate_doctor_pdf(profile, readings, checkins, days=14), file_name=f"{profile.patient_id}_summary.pdf", mime="application/pdf")
+    st.download_button(
+        "ڈاکٹر کے لیے PDF ڈاؤن لوڈ کریں / Download Doctor-Ready PDF",
+        data=generate_doctor_pdf(profile, readings, checkins, days=14),
+        file_name=f"{profile.patient_id}_summary.pdf",
+        mime="application/pdf",
+    )
