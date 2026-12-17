@@ -1,1 +1,62 @@
-
+{
+  "metadata": {
+    "rule_version": "0.1.0-proposed",
+    "message_version": "0.1.0-draft",
+    "clinical_approval_status": "PENDING_CLINICAL_REVIEW",
+    "population_scope": "adults_only"
+  },
+  "glucose_rules": {
+    "conversion_factor_mmol_to_mgdl": 18.0182,
+    "low_caution_upper_mgdl": 70.0,
+    "very_low_urgent_mgdl": 54.0,
+    "emergency_symptoms": [
+      "confusion",
+      "seizure",
+      "unconsciousness",
+      "unable_to_swallow"
+    ]
+  },
+  "bp_rules": {
+    "high_systolic_threshold": 180,
+    "high_diastolic_threshold": 120,
+    "emergency_symptoms": [
+      "chest_pain",
+      "shortness_of_breath",
+      "back_pain",
+      "numbness",
+      "weakness",
+      "vision_change",
+      "difficulty_speaking"
+    ]
+  },
+  "messages": {
+    "not_a_diagnosis_note": {
+      "en": "Note: This alert is a proposed prototype rule, not a medical diagnosis.",
+      "ur": "نوٹ: یہ انتباہ ایک مجوزہ ڈیمو اصول ہے، طبی تشخیص نہیں۔"
+    },
+    "GLU_EMERGENCY_SYMPTOMS": {
+      "en": "Seek emergency medical help immediately. Do NOT give food or drink by mouth to someone who is unconscious or unable to swallow safely. Do not wait for another reading.",
+      "ur": "فوری طور پر ہنگامی طبی مدد حاصل کریں۔ اگر کوئی شخص بے ہوش ہے یا محفوظ طریقے سے نگل نہیں سکتا تو اسے منہ کے ذریعے کھانا یا پانی بالکل نہ دیں۔ دوسری ریڈنگ کا انتظار نہ کریں۔"
+    },
+    "GLU_VERY_LOW": {
+      "en": "Very low glucose reading (below 54 mg/dL / 3.0 mmol/L). Immediate action is needed under your clinician-provided low-glucose plan.",
+      "ur": "بلڈ شوگر بہت کم ہے (54 mg/dL یا 3.0 mmol/L سے کم)۔ اپنے ڈاکٹر کے دیے ہوئے کم شوگر پلان کے مطابق فوری عمل کریں۔"
+    },
+    "GLU_LOW_CAUTION": {
+      "en": "Low glucose reading (below 70 mg/dL / 3.9 mmol/L). Follow your clinician-provided plan and seek clinical advice if episodes recur or you feel unwell.",
+      "ur": "بلڈ شوگر کم ہے (70 mg/dL یا 3.9 mmol/L سے کم)۔ اپنے ڈاکٹر کے دیے ہوئے پلان پر عمل کریں اور اگر ایسا بار بار ہو یا طبیعت خراب محسوس ہو تو ڈاکٹر سے مشورہ کریں۔"
+    },
+    "BP_EMERGENCY_SYMPTOMS": {
+      "en": "Seek emergency medical help immediately. Do not wait for another blood pressure reading.",
+      "ur": "فوری طور پر ہنگامی طبی مدد حاصل کریں۔ بلڈ پریشر کی دوسری ریڈنگ کا انتظار نہ کریں۔"
+    },
+    "BP_HIGH_REPEAT": {
+      "en": "Blood pressure is above 180 systolic or 120 diastolic with no emergency symptoms reported. Please wait at least 1 minute and take a repeat measurement. Both readings will be saved.",
+      "ur": "بلڈ پریشر 180 (اوپر) یا 120 (نیچے) سے زیادہ ہے اور کوئی ہنگامی علامت نہیں بتائی گئی۔ کم از کم 1 منٹ انتظار کریں اور دوبارہ ریڈنگ لیں۔ دونوں ریڈنگز محفوظ کر لی جائیں گی۔"
+    },
+    "BP_HIGH_PERSISTENT": {
+      "en": "Your repeat blood pressure reading remains above 180 systolic or 120 diastolic. Contact your healthcare professional immediately for advice.",
+      "ur": "آپ کی دوبارہ لی گئی بلڈ پریشر ریڈنگ بھی 180 (اوپر) یا 120 (نیچے) سے زیادہ ہے۔ مشورے کے لیے فوری طور پر اپنے ڈاکٹر یا ہیلتھ پروفیشنل سے رابطہ کریں۔"
+    }
+  }
+}
