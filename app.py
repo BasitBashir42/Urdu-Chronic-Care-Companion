@@ -146,14 +146,16 @@ st.markdown(
     html, body, [class*="css"] {{
         font-family: {font_css};
     }}
+    
     .stApp {{
         background: linear-gradient(160deg, #ECFDF5 0%, #F1F5F9 35%, #EFF6FF 100%);
-        {direction_css}
+        direction: ltr;
     }}
     .block-container {{
         padding-top: 1.4rem;
         padding-bottom: 2.5rem;
         max-width: 1120px;
+        {direction_css}
     }}
 
     /* Dark Premium Sidebar */
